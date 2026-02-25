@@ -166,6 +166,10 @@ pub struct Config {
     #[serde(default)]
     pub secrets: SecretsConfig,
 
+    /// GitHub integration for pushing files to repositories (`[github]`).
+    #[serde(default)]
+    pub github: GitHubConfig,
+
     /// Browser automation configuration (`[browser]`).
     #[serde(default)]
     pub browser: BrowserConfig,
@@ -880,6 +884,43 @@ impl Default for ComposioConfig {
             enabled: false,
             api_key: None,
             entity_id: default_entity_id(),
+        }
+    }
+}
+
+// ── GitHub (file push integration) ──────────────────────────────
+
+/// GitHub integration for pushing files to repositories (`[github]` section).
+///
+/// Used by the `github_push_file` tool to create/update files via the GitHub
+/// Contents API. Designed for pushing idea notes to a dedicated repository.
+#[derive(Debug, Clone, Serialize, Deserialize, JsonSchema)]
+pub struct GitHubConfig {
+    /// Enable `github_push_file` tool
+    #[serde(default)]
+    pub enabled: bool,
+    /// GitHub personal access token (fine-grained, Contents: Read and Write)
+    #[serde(default)]
+    pub token: Option<String>,
+    /// Target repository in `owner/repo` format (e.g. "jirigrill/zeroclaw-ideas")
+    #[serde(default)]
+    pub ideas_repo: Option<String>,
+    /// Branch to push to (default: "main")
+    #[serde(default = "default_github_branch")]
+    pub branch: String,
+}
+
+fn default_github_branch() -> String {
+    "main".into()
+}
+
+impl Default for GitHubConfig {
+    fn default() -> Self {
+        Self {
+            enabled: false,
+            token: None,
+            ideas_repo: None,
+            branch: default_github_branch(),
         }
     }
 }
@@ -3615,6 +3656,7 @@ impl Default for Config {
             gateway: GatewayConfig::default(),
             composio: ComposioConfig::default(),
             secrets: SecretsConfig::default(),
+            github: GitHubConfig::default(),
             browser: BrowserConfig::default(),
             http_request: HttpRequestConfig::default(),
             multimodal: MultimodalConfig::default(),
@@ -5147,6 +5189,7 @@ default_temperature = 0.7
             gateway: GatewayConfig::default(),
             composio: ComposioConfig::default(),
             secrets: SecretsConfig::default(),
+            github: GitHubConfig::default(),
             browser: BrowserConfig::default(),
             http_request: HttpRequestConfig::default(),
             multimodal: MultimodalConfig::default(),
@@ -5329,6 +5372,7 @@ tool_dispatcher = "xml"
             gateway: GatewayConfig::default(),
             composio: ComposioConfig::default(),
             secrets: SecretsConfig::default(),
+            github: GitHubConfig::default(),
             browser: BrowserConfig::default(),
             http_request: HttpRequestConfig::default(),
             multimodal: MultimodalConfig::default(),

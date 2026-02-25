@@ -31,6 +31,7 @@ pub mod file_edit;
 pub mod file_read;
 pub mod file_write;
 pub mod git_operations;
+pub mod github_push_file;
 pub mod glob_search;
 #[cfg(feature = "hardware")]
 pub mod hardware_board_info;
@@ -70,6 +71,7 @@ pub use file_edit::FileEditTool;
 pub use file_read::FileReadTool;
 pub use file_write::FileWriteTool;
 pub use git_operations::GitOperationsTool;
+pub use github_push_file::GitHubPushFileTool;
 pub use glob_search::GlobSearchTool;
 #[cfg(feature = "hardware")]
 pub use hardware_board_info::HardwareBoardInfoTool;
@@ -275,6 +277,22 @@ pub fn all_tools_with_runtime(
             http_config.max_response_size,
             http_config.timeout_secs,
         )));
+    }
+
+    if root_config.github.enabled {
+        if let (Some(token), Some(repo)) = (
+            root_config.github.token.as_deref(),
+            root_config.github.ideas_repo.as_deref(),
+        ) {
+            if !token.is_empty() && !repo.is_empty() {
+                tool_arcs.push(Arc::new(GitHubPushFileTool::new(
+                    security.clone(),
+                    token.to_string(),
+                    repo.to_string(),
+                    root_config.github.branch.clone(),
+                )));
+            }
+        }
     }
 
     if web_fetch_config.enabled {
